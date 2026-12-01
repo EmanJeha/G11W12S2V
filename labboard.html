@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Records · Recursion Lab · Grade 11</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+  .wrap { max-width: 1600px; margin: 0 auto; padding: 18px 18px 50px; position: relative; z-index: 2; }
+  h1 { font: 800 clamp(34px, 4vw, 56px)/1.05 'Baloo 2'; margin: 6px 0 4px; }
+  .sub { font: 700 19px/1.4 Nunito; color: #4a5078; margin: 0 0 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 14px; }
+  .kpi { background: #fff; border-radius: 20px; padding: 14px 18px; box-shadow: 0 6px 0 #e1e7f6; }
+  .kpi b { display: block; font: 800 46px/1 'Baloo 2'; color: #5B5BF0; } .kpi small { font: 900 14px Nunito; letter-spacing: .12em; text-transform: uppercase; color: #7a80a6; }
+  .bar2 { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .bar2 button, .bar2 a { border: 0; border-radius: 12px; padding: 11px 16px; font: 800 16px Nunito; cursor: pointer; color: #fff; background: #5B5BF0; box-shadow: 0 4px 0 #3b3bc0; text-decoration: none; }
+  .bar2 .g { background: #12B886; box-shadow: 0 4px 0 #0b8a63; } .bar2 .w { background: #fff; color: #1B1F3B; box-shadow: 0 4px 0 #dfe3f2; } .bar2 .r { background: #FF5D73; box-shadow: 0 4px 0 #c43a4e; }
+  .bar2 input, .bar2 select { font: 700 16px Nunito; padding: 10px 12px; border-radius: 12px; border: 3px solid #d5e2fb; }
+  .st { font: 800 15px Nunito; padding: 8px 12px; border-radius: 12px; background: #f4f6ff; color: #4a5078; }
+  .st.ok { background: #dcfbee; color: #0b6a4a; } .st.bad { background: #ffe3e3; color: #a31f1f; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0 8px; font: 700 16px Nunito; }
+  th { font: 900 13px Nunito; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: #1B1F3B; padding: 10px 10px; text-align: left; cursor: pointer; white-space: nowrap; }
+  th:first-child { border-radius: 12px 0 0 12px; } th:last-child { border-radius: 0 12px 12px 0; }
+  td { background: #fff; padding: 10px 10px; box-shadow: 0 4px 0 #e8ebf7; vertical-align: middle; }
+  td:first-child { border-radius: 12px 0 0 12px; } td:last-child { border-radius: 0 12px 12px 0; }
+  .pb { width: 150px; height: 14px; border-radius: 99px; background: #eef0fb; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px; }
+  .pb i { display: block; height: 100%; background: linear-gradient(90deg, #12B886, #5B5BF0); }
+  .mk { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; margin: 1px; font: 800 13px Nunito; background: #eef0fb; color: #9aa0c7; }
+  .mk.on { background: #16a34a; color: #fff; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font: 900 12px Nunito; letter-spacing: .06em; }
+  .live { background: #dcfbee; color: #0b6a4a; } .idle { background: #f1f2f8; color: #7a80a6; } .done { background: #5B5BF0; color: #fff; } .demo { background: #fff2d6; color: #8a5b00; }
+  .legend { font: 700 15px/1.6 Nunito; color: #4a5078; background: #fff; border-radius: 16px; padding: 10px 14px; box-shadow: 0 4px 0 #e8ebf7; margin-bottom: 12px; }
+  .empty { text-align: center; font: 800 22px Nunito; color: #7a80a6; padding: 40px; }
+  @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="floaters" id="floaters" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="wrap">
+  <span class="pill">Grade 11 · Unit 5 · Week 12 · Session 2 · Teacher</span>
+  <h1>📊 Lab records · Recursion Lab</h1>
+  <p class="sub">Every student’s progress in the lab, live. Records stay saved: download them as a spreadsheet (CSV) for your mark book.</p>
+  <div class="kpis"><div class="kpi"><b id="kN">0</b><small>Students</small></div><div class="kpi"><b id="kF">0</b><small>Finished (100%)</small></div><div class="kpi"><b id="kA">0%</b><small>Average progress</small></div><div class="kpi"><b id="kL">0</b><small>Active now</small></div><div class="kpi"><b id="kH" style="font-size:30px">–</b><small>Hardest mission</small></div></div>
+  <div class="bar2">
+    <input id="q" placeholder="🔍 Search name…">
+    <select id="fs"><option value="">All sections</option></select>
+    <select id="sort"><option value="pct">Sort: progress</option><option value="name">Sort: name</option><option value="updated">Sort: last active</option><option value="finished">Sort: finish time</option></select>
+    <button class="g" id="csv">⬇ Download CSV</button>
+    <button class="w" id="json">💾 Backup (JSON)</button>
+    <a class="w" href="lab.html" target="_blank" rel="noopener">Open the lab ↗</a>
+    <span style="flex:1"></span>
+    <button class="r" id="clear">🗑 Clear all records</button>
+    <span class="st" id="st">Connecting…</span>
+  </div>
+  <div class="legend" id="legend"></div>
+  <table><thead><tr><th data-k="name">#  Name</th><th data-k="section">Section</th><th data-k="pct">Progress</th><th>Missions</th><th data-k="started">Started</th><th data-k="updated">Last active</th><th data-k="finished">Finished</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table>
+  <div class="empty" id="empty">No lab records yet. Students open <b>lab.html</b>, type their name, and appear here live.</div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="fx.js"></script>
+<script>
+  floaters(["5!", "🔁", "🪆", "×", "13", "🐚", "n−1", "0! = 1"]);
+  const $ = (s) => document.querySelector(s); const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const BK = (window.SESSION_KEY || 'g11w12s2v') + '-labboard-cache';
+  let R = {}, names = [], ref = null;
+  const fmt = (t) => t ? new Date(t).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
+  const dur = (a, b) => { if (!a || !b) return ''; const m = Math.round((b - a) / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+  try { R = JSON.parse(localStorage.getItem(BK) || '{}'); } catch (e) { R = {}; }
+  function paint() {
+    const all = Object.entries(R).map(([id, r]) => ({ id, ...r }));
+    names = (all.find((r) => r.names) || {}).names || names;
+    $('#legend').innerHTML = names.length ? '<b>Missions:</b> ' + names.map((n, i) => `<span class="mk on" style="background:#5B5BF0">${i + 1}</span> ${esc(n)}`).join(' &nbsp; ') : 'Missions appear here when the first student starts.';
+    const secs = [...new Set(all.map((r) => r.section).filter(Boolean))].sort(); const fs = $('#fs'), cur = fs.value;
+    fs.innerHTML = '<option value="">All sections</option>' + secs.map((s) => `<option ${s === cur ? 'selected' : ''}>${esc(s)}</option>`).join('');
+    const q = $('#q').value.trim().toLowerCase(), sk = $('#sort').value;
+    let rows = all.filter((r) => (!q || (r.name || '').toLowerCase().includes(q)) && (!fs.value || r.section === fs.value));
+    rows.sort((a, b) => sk === 'name' ? (a.name || '').localeCompare(b.name || '') : sk === 'finished' ? ((a.finished || 9e15) - (b.finished || 9e15)) : ((b[sk] || 0) - (a[sk] || 0)));
+    const now = Date.now();
+    $('#tb').innerHTML = rows.map((r, i) => { const active = now - (r.updated || 0) < 3 * 60000; const st = r.pct >= 100 ? '<span class="tag done">FINISHED</span>' : active ? '<span class="tag live">WORKING</span>' : '<span class="tag idle">IDLE</span>';
+      return `<tr><td><b>${i + 1}.</b> ${esc(r.name)}</td><td>${esc(r.section || '–')}</td><td><span class="pb"><i style="width:${r.pct || 0}%"></i></span><b>${r.pct || 0}%</b> <small>(${r.done || 0}/${r.total || 0})</small></td><td>${(r.tasks || []).map((t, k) => `<span class="mk ${t ? 'on' : ''}" title="${esc((r.names || [])[k] || '')}">${k + 1}</span>`).join('')}</td><td>${fmt(r.started)}</td><td>${fmt(r.updated)}</td><td>${r.finished ? fmt(r.finished) + `<br><small>${dur(r.started, r.finished)}</small>` : '–'}</td><td>${st}${r.demo ? ' <span class="tag demo" title="Used Show me everything">DEMO</span>' : ''}</td></tr>`; }).join('');
+    $('#empty').style.display = rows.length ? 'none' : 'block';
+    const N = all.length, F = all.filter((r) => r.pct >= 100).length, A = N ? Math.round(all.reduce((s, r) => s + (r.pct || 0), 0) / N) : 0;
+    $('#kN').textContent = N; $('#kF').textContent = F; $('#kA').textContent = A + '%'; $('#kL').textContent = all.filter((r) => now - (r.updated || 0) < 3 * 60000).length;
+    if (N && names.length) { const miss = names.map((_, k) => all.filter((r) => !(r.tasks || [])[k]).length); const hk = miss.indexOf(Math.max(...miss)); $('#kH').textContent = miss[hk] ? `#${hk + 1}` : '–'; $('#kH').title = names[hk] || ''; } else $('#kH').textContent = '–';
+  }
+  ['#q', '#fs', '#sort'].forEach((s) => $(s).addEventListener('input', paint));
+  document.querySelectorAll('th[data-k]').forEach((th) => th.onclick = () => { const s = $('#sort'); if ([...s.options].some((o) => o.value === th.dataset.k)) { s.value = th.dataset.k; paint(); } });
+  $('#csv').onclick = () => {
+    const rows = Object.values(R); const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const head = ['Name', 'Section', 'Progress %', 'Missions done', 'Missions total', ...names.map((n, i) => `M${i + 1}: ${n}`), 'Started', 'Last active', 'Finished', 'Time to finish', 'Used demo'];
+    const lines = [head.map(q).join(',')].concat(rows.sort((a, b) => (a.name || '').localeCompare(b.name || '')).map((r) => [r.name, r.section, r.pct, r.done, r.total, ...names.map((_, k) => (r.tasks || [])[k] ? 'yes' : 'no'), fmt(r.started), fmt(r.updated), r.finished ? fmt(r.finished) : '', dur(r.started, r.finished), r.demo ? 'yes' : 'no'].map(q).join(',')));
+    const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('﻿' + lines.join('\n')); a.download = 'G11_Week12_Session2_RecursionLab_' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  };
+  $('#json').onclick = () => { const a = document.createElement('a'); a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(R, null, 1)); a.download = 'G11_Week12_Session2_RecursionLab_backup_' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove(); };
+  $('#clear').onclick = () => { if (!confirm('Delete ALL lab records for this lesson? Download the CSV first if you need them.')) return; if (ref) ref.remove(); R = {}; try { localStorage.setItem(BK, '{}'); } catch (e) { } paint(); };
+  try {
+    const cfg = window.FIREBASE_CONFIG;
+    if (!window.firebase || !cfg || !cfg.apiKey) throw new Error('Firebase did not load. Check the internet connection.');
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    ref = firebase.database().ref('sessions/' + window.SESSION_KEY + '-lab/records');
+    ref.on('value', (s) => { R = s.val() || {}; try { localStorage.setItem(BK, JSON.stringify(R)); } catch (e) { } $('#st').className = 'st ok'; $('#st').textContent = '● Live · saved online'; paint(); }, (e) => { $('#st').className = 'st bad'; $('#st').textContent = 'Database error: ' + e.message; });
+  } catch (e) { $('#st').className = 'st bad'; $('#st').textContent = e.message + ' Showing the last saved copy.'; }
+  paint(); setInterval(paint, 20000);
+</script>
+</body>
+</html>
